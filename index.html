@@ -77,7 +77,7 @@ h1{top:calc(4.2% + var(--selector));left:6%;font-size:clamp(17px,4.9vw,30px);let
 @media print{#poster,.art,.tabs,.more,.print,.byline button{display:none}#book,.layout{display:block;padding:0}article{padding:0;font-size:11pt;line-height:1.4}article section{padding:12px 0}article h2{font-size:25pt}article h3{font-size:18pt}article section,.check,.instruction,.note,.facts{break-inside:avoid}.check{padding:3px 0}.nut div:first-child{color:#183e34}.facts{grid-template-columns:repeat(4,1fr)}#book:before{content:'Kerala – Ernakulam  ·  SARAS 2026  ·  Malappuram';display:block;padding-bottom:14px}}
 
 
-@media(max-width:760px),(max-aspect-ratio:1/1){.pick{width:94%;justify-content:center;white-space:normal}.pick button{line-height:1.16;font-size:clamp(11px,3.1vw,16px);text-align:left}.pick button:first-child{width:59%}.pick button:last-child{width:39%}.chicken .first{font-size:min(12vw,16cqh)}.chicken .last{font-size:min(15vw,20cqh)}} @media(max-width:760px),(max-aspect-ratio:1/1){.first,.chicken .first{font-size:min(13vw,15cqh)}.last{font-size:min(15vw,18cqh)}.pick button{height:var(--selector);padding:.15em .32em;gap:.35em}} .pick img,.options img,#switcher img,#portrait,.scene img{aspect-ratio:1;object-fit:contain}.pick button{white-space:normal;line-height:1.2}.art h2{overflow-wrap:anywhere}@media(max-width:760px),(max-aspect-ratio:1/1){.pick button:first-child,.pick button:last-child{width:49%;font-size:clamp(10px,2.9vw,16px)}.pick img{width:1.8em}.pick button{height:auto}.first,.last,.chicken .first,.chicken .last{font-size:min(12vw,15cqh)}h1{font-size:min(4.6vw,26px)}}.scene img{animation:turnGlass 6s ease-in-out infinite}@keyframes turnGlass{0%,100%{rotate:y -26deg}50%{rotate:y 26deg}}.paused .scene img{animation-play-state:paused}.scene canvas{height:auto;aspect-ratio:1;object-fit:contain;animation:none}@supports not (aspect-ratio:1){.scene canvas{display:none}.scene img{opacity:1!important}}</style></head><body>
+@media(max-width:760px),(max-aspect-ratio:1/1){.pick{width:94%;justify-content:center;white-space:normal}.pick button{line-height:1.16;font-size:clamp(11px,3.1vw,16px);text-align:left}.pick button:first-child{width:59%}.pick button:last-child{width:39%}.chicken .first{font-size:min(12vw,16cqh)}.chicken .last{font-size:min(15vw,20cqh)}} @media(max-width:760px),(max-aspect-ratio:1/1){.first,.chicken .first{font-size:min(13vw,15cqh)}.last{font-size:min(15vw,18cqh)}.pick button{height:var(--selector);padding:.15em .32em;gap:.35em}} .pick img,.options img,#switcher img,#portrait,.scene img{aspect-ratio:1;object-fit:contain}.pick button{white-space:normal;line-height:1.2}.art h2{overflow-wrap:anywhere}@media(max-width:760px),(max-aspect-ratio:1/1){.pick button:first-child,.pick button:last-child{width:49%;font-size:clamp(10px,2.9vw,16px)}.pick img{width:1.8em}.pick button{height:auto}.first,.last,.chicken .first,.chicken .last{font-size:min(12vw,15cqh)}h1{font-size:min(4.6vw,26px)}}.scene img{animation:turnGlass 6s ease-in-out infinite}@keyframes turnGlass{0%,100%{rotate:y -26deg}50%{rotate:y 26deg}}.paused .scene img{animation-play-state:paused}.dietMark{display:inline-block;width:1.45em;height:1.45em;flex:none;vertical-align:middle;print-color-adjust:exact}.meta .dietMark{margin-right:.55em;vertical-align:-.34em}</style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <g id="arrow"><path d="M4 12h16m-7-7 7 7-7 7"/></g>
@@ -133,6 +133,10 @@ for(const btn of [el('.menu'),$('switcher')]){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&btn.getAttribute('aria-expanded')==='true'){toggle(btn,false);btn.focus();motion()}})
  btn.parentNode.addEventListener('focusout',e=>{if(e.relatedTarget&&!btn.parentNode.contains(e.relatedTarget))toggle(btn,false)})
 }
+function dietMark(q){
+ const veg=q.diet.trim().toLowerCase()==='vegetarian'
+ return '<svg class="dietMark" aria-hidden="true" viewBox="0 0 24 24" style="color:'+(veg?'#008135':'#914321')+'"><rect width="24" height="24" fill="white" rx="2"/><rect x="2" y="2" width="20" height="20" fill="white" stroke="currentColor" stroke-width="2"/>'+(veg?'<circle cx="12" cy="12" r="6" fill="currentColor"/>':'<path d="M12 5L19 18H5Z" fill="currentColor"/>')+'</svg>'
+}
 function paint(i){
  const q=data[i],other=data[1-i]
  document.body.style.setProperty('--tone',q.tone)
@@ -145,7 +149,7 @@ function paint(i){
  $('title').setAttribute('aria-label',q.name)
  $('summary').textContent=q.summary
 
- $('meta').textContent=q.diet+' · '+q.nutstr[0]+' kcal per serving'
+ $('meta').innerHTML=dietMark(q)+q.diet+' · '+q.nutstr[0]+' kcal per serving'
  document.body.classList.toggle('meat',q.diet.toLowerCase().startsWith('non'))
  for(const img of [$('bowl'),$('portrait'),el('#switcher img')])img.src=q.photo
  el('#switcher span').textContent=q.name
@@ -154,7 +158,7 @@ function paint(i){
  const facts=[['Prep',q.preptext],['Cook',q.cooktext],['Extra time',q.rest],['Serves','4']]
  const nutrients=['Energy','Protein','Carbs','Fat','Fibre','Calcium','Iron']
  $('details').innerHTML=`
- <div class="sectionTitle"><div class="label"><i></i>${q.diet}</div><button class="print" onclick="window.print()"><svg class="icon" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 13h12v8H6zM17 10.5h1"/></svg>Print recipe</button></div>
+ <div class="sectionTitle"><div class="label">${dietMark(q)}${q.diet}</div><button class="print" onclick="window.print()"><svg class="icon" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 13h12v8H6zM17 10.5h1"/></svg>Print recipe</button></div>
  <h2>${q.name}</h2><p>${q.desc}</p>
  <div class="facts">${facts.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')}</div>
  <section id="history"><div class="chapter">01</div><h3>History of the dish</h3><p>${q.history}</p></section>
@@ -194,12 +198,11 @@ function motion(){
 }
 
 let flight=[],leaving
-function sCanvas(img){return img.parentNode.querySelector('canvas.'+img.className)}
 function arrive(dir,wait=0){
  if(reduced.matches)return
  for(const [selector,x,y,delay] of [['.first',-105,0,0],['.last',105,0,80],['.big',0,112*dir,40],['.small',0,108*dir,145]]){
  const item=$('scene').querySelector(selector)
- for(const target of [item,...(item.tagName==='IMG'?[sCanvas(item) ].filter(Boolean):[])])flight.push(target.animate([{transform:'translate('+x+'vw,'+y+'vh) rotate('+(y?-9:0)+'deg)'},{transform:'translate(0,0) rotate(0deg)'}],{duration:y?810:940,delay:delay+wait,fill:'backwards',easing:'cubic-bezier(.16,.86,.22,1)'}))
+ flight.push(item.animate([{transform:'translate('+x+'vw,'+y+'vh) rotate('+(y?-9:0)+'deg)'},{transform:'translate(0,0) rotate(0deg)'}],{duration:y?810:940,delay:delay+wait,fill:'backwards',easing:'cubic-bezier(.16,.86,.22,1)'}))
  }
 }
 function change(i,dir){
@@ -209,8 +212,6 @@ function change(i,dir){
  flight.forEach(a=>a.cancel());flight=[]
  if(animate){
  const old=leaving=$('scene').cloneNode(true)
- old.querySelectorAll('canvas').forEach(c=>c.remove())
- old.querySelectorAll('img').forEach(e=>e.style.opacity=1)
  old.removeAttribute('id');old.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'))
  old.setAttribute('aria-hidden','true')
  old.querySelectorAll('img').forEach((e,j)=>{e.style.rotate=getComputedStyle(all('#scene img')[j]).rotate;e.style.animation='none'})
@@ -258,66 +259,4 @@ if('ResizeObserver' in window)new ResizeObserver(fit).observe(stage)
 reduced.onchange=motion
 
 paint(0);motion();document.fonts.ready.then(()=>{fit();if(scrollY<10)arrive(1)})
-// Orthographic ray intersection with a tapered glass. Texture coordinates
-// follow the rotating surface while the rim and reflections stay in view.
-function glassView(img){
- const c=document.createElement('canvas')
- c.width=img.id==='small'?256:768;c.height=c.width*1.5
- const gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:false,preserveDrawingBuffer:true})
- if(!gl)return
- const p=gl.createProgram()
- function shader(type,src){
-  const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s)
-  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s))
-  gl.attachShader(p,s)
- }
- shader(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 uv;void main(){uv=vec2(.5+.5*a.x,.5-.5*a.y);gl_Position=vec4(a,0.,1.);}')
- shader(gl.FRAGMENT_SHADER,`precision highp float;
- varying vec2 uv;uniform sampler2D pic;uniform float theta,kind;
- void main(){
- float y=uv.y;
- float r=mix(.387-.134*y,.359-.158*y+.033*y*y,kind);
- float center=mix(.5-.014*y,.5,kind);
- float x=clamp((uv.x-center)/r,-1.,1.);
- float z=sqrt(max(0.,1.-x*x));
- float angle=atan(x,z+.00001);
- float v=sin(angle-theta);
- float wall=smoothstep(.14+kind*.08,.23+kind*.07,y)*(1.-smoothstep(.85,.91,y));
- vec4 original=texture2D(pic,uv);
- vec3 juice=texture2D(pic,vec2(center+r*v*.80,y+.018*(z-cos(angle-theta)))).rgb;
- float f=wall*(1.-smoothstep(.78,.96,abs(x)));
- vec3 color=mix(original.rgb,juice,.79*f);
- float shine=pow(max(0.,cos(angle-.55-.24*sin(theta))),95.);
- float glint=pow(max(0.,cos(angle+.74-.18*cos(theta))),180.);
- color+=wall*(.16*shine+.12*glint+.034*cos(6.*angle-2.*theta));
- gl_FragColor=vec4(color,original.a);
- }`)
- gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return
- gl.useProgram(p)
- const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
- const a=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0)
- gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
- for(const t of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,t,gl.CLAMP_TO_EDGE)
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
- const theta=gl.getUniformLocation(p,'theta'),kind=gl.getUniformLocation(p,'kind')
- c.className=img.className;c.setAttribute('aria-hidden','true');img.after(c)
- let last=0,angle=0
- function render(){gl.uniform1f(theta,angle);gl.drawArrays(gl.TRIANGLES,0,3)}
- function load(){
- if(!img.complete||!img.naturalWidth)return
- gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)
- gl.uniform1f(kind,img.id==='small'?1-index:index)
- render();img.style.opacity=0;c.hidden=false
- }
- img.addEventListener('load',load);load()
- c.addEventListener('webglcontextlost',()=>{img.style.opacity=1;c.hidden=true})
- function frame(t){
- if(!paused&&!reduced.matches&&scrollY<innerHeight&&t-last>32){
- angle+=Math.min(t-last,60)*.00068;render();last=t
- }
- requestAnimationFrame(frame)
- }
- requestAnimationFrame(frame)
-}
-for(const img of [$('bowl'),$('small')])try{glassView(img)}catch(e){console.warn(e)}
 </script></body></html>
